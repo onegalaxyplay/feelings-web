@@ -1,0 +1,907 @@
+:root {
+  --hintergrund: #f6f5f1;
+  --flaeche: #ffffff;
+  --text: #24231f;
+  --text-leise: #67645c;
+  --rand: #e4e1d9;
+  --tafel-breite: 300px;
+
+  /* weitere Töne (im dunklen Modus unten überschrieben) */
+  --rand-stark: #c9c5ba;
+  --text-blass: #8a867c;
+  --schatten: 40, 35, 20;
+  --glanz: rgba(255, 255, 255, .9);
+  --marke-hg: #4a4842;
+  --marke-text: #ffffff;
+  --balken-hg: #eeece6;
+  --balken: #6e6b63;
+  --balken-blass: #c8c4ba;
+  --hinweis-hg: #2b2a26;
+  --hinweis-text: #ffffff;
+  --griff: #d6d2c8;
+  color-scheme: light dark;
+
+  --freude: #d39318;
+  --angst: #7a64b8;
+  --trauer: #4a7fb5;
+  --wut: #cf5540;
+
+  --sanft: cubic-bezier(.22, .8, .26, 1);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--hintergrund);
+}
+
+body {
+  display: grid;
+  grid-template-columns: 1fr var(--tafel-breite);
+}
+
+/* ---------- Bühne ---------- */
+
+#buehne {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, var(--glanz), transparent 70%),
+    var(--hintergrund);
+}
+
+#linien {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#knoten {
+  position: absolute;
+  inset: 0;
+}
+
+.kopf {
+  position: absolute;
+  top: 26px;
+  left: 32px;
+  pointer-events: none;
+}
+.kopf h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+.kopf p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-leise);
+}
+
+.legende {
+  position: absolute;
+  left: 32px;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 12.5px;
+  color: var(--text-leise);
+}
+.legende-titel { font-weight: 600; color: var(--text); }
+.legende-eintrag { display: inline-flex; align-items: center; gap: 6px; }
+.legende line { stroke-linecap: round; }
+
+.zuruecksetzen {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--rand);
+  background: var(--flaeche);
+  color: var(--text-leise);
+  cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.zuruecksetzen:hover { color: var(--text); border-color: var(--rand-stark); }
+
+/* ---------- Linien ---------- */
+
+.linie {
+  fill: none;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity .5s var(--sanft);
+}
+.linie.sichtbar { opacity: var(--o); }
+.linie.sichtbar.gedimmt { opacity: calc(var(--o) * .18); }
+.linie.quer { transition-duration: .35s; }
+
+/* ---------- Knoten ---------- */
+
+.knoten {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  will-change: transform;
+  outline: none;
+}
+
+.pille {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+  padding: 6px 13px 7px;
+  border-radius: 999px;
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  box-shadow: 0 1px 2px rgba(var(--schatten), .05);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition:
+    opacity .4s var(--sanft),
+    transform .45s var(--sanft),
+    border-color .25s,
+    background-color .25s,
+    box-shadow .25s;
+}
+
+/* Ebenen */
+.ebene-1 .pille {
+  padding: 10px 22px 11px;
+  font-size: 21px;
+  font-weight: 650;
+  text-align: center;
+  border-width: 1.5px;
+  border-color: color-mix(in srgb, var(--farbe) 45%, var(--rand));
+  box-shadow: 0 2px 10px rgba(var(--schatten), .07);
+}
+.ebene-1 .unterzeile {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 450;
+  color: var(--text-leise);
+}
+.ebene-2 .pille { font-size: 16px; }
+.ebene-3 .pille { font-size: 14.5px; }
+.ebene-4 .pille { font-size: 13.5px; padding: 5px 11px 6px; font-weight: 450; }
+
+/* Punkt: hier lässt sich weiter auffächern */
+.hat-kinder:not(.ebene-1) .pille::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 7px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--farbe);
+  opacity: .7;
+}
+
+/* Zustände */
+.knoten.im-pfad .pille {
+  border-color: color-mix(in srgb, var(--farbe) 55%, var(--rand));
+}
+.knoten.aktiv .pille,
+.knoten:focus-visible .pille {
+  border-color: var(--farbe);
+  background: color-mix(in srgb, var(--farbe) 9%, var(--flaeche));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--farbe) 16%, transparent),
+              0 4px 14px rgba(var(--schatten), .10);
+  transform: scale(1.04);
+}
+.knoten.verwandt .pille {
+  border-color: color-mix(in srgb, var(--farbe) 40%, var(--rand));
+  background: color-mix(in srgb, var(--farbe) 5%, var(--flaeche));
+}
+/* Festgehaltenes Wort: kräftiger Rahmen und ein kleiner Punkt als „Nadel“ */
+.knoten.gehalten .pille {
+  border-color: var(--farbe);
+  background: color-mix(in srgb, var(--farbe) 13%, var(--flaeche));
+  box-shadow: inset 0 0 0 1px var(--farbe),
+              0 0 0 4px color-mix(in srgb, var(--farbe) 22%, transparent),
+              0 4px 14px rgba(var(--schatten), .10);
+}
+.knoten.gehalten .pille::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--farbe);
+  border: 2px solid var(--flaeche);
+}
+.knoten.gedimmt .pille { opacity: .5; }
+.knoten.im-pfad.gedimmt .pille { opacity: .7; }
+
+/* Gefundenes Wort leuchtet kurz auf */
+.knoten.gefunden .pille {
+  animation: aufleuchten 1.4s .35s ease-out 1;
+}
+@keyframes aufleuchten {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--farbe) 55%, transparent); }
+  70%  { box-shadow: 0 0 0 18px color-mix(in srgb, var(--farbe) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* Ein- und Ausblenden (steht nach den Zuständen, damit es Vorrang hat) */
+.knoten.neu .pille,
+.knoten.geht .pille {
+  opacity: 0;
+  transform: scale(.55);
+}
+.knoten.geht { pointer-events: none; }
+
+/* Verwandtschaftswert am verwandten Wort */
+.wert-marke {
+  position: absolute;
+  top: -9px;
+  right: -8px;
+  min-width: 26px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--marke-hg);
+  color: var(--marke-text);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity .25s, transform .25s var(--sanft);
+  pointer-events: none;
+}
+.knoten.verwandt .wert-marke { opacity: 1; transform: none; }
+
+/* ---------- Infotafel ---------- */
+
+.infotafel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--rand);
+  background: var(--flaeche);
+}
+.tafel-inhalt {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 26px 30px;
+}
+
+/* ---------- Suche ---------- */
+
+.suche {
+  position: relative;
+  padding: 22px 26px 18px;
+  border-bottom: 1px solid var(--rand);
+}
+.suche-lupe {
+  position: absolute;
+  left: 39px;
+  top: 34px;
+  color: var(--text-leise);
+  pointer-events: none;
+}
+.suche input {
+  width: 100%;
+  font: inherit;
+  font-size: 14.5px;
+  padding: 9px 34px 9px 36px;
+  border-radius: 999px;
+  border: 1px solid var(--rand);
+  background: var(--hintergrund);
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+.suche input::-webkit-search-cancel-button { display: none; }
+.suche input:focus {
+  background: var(--flaeche);
+  border-color: var(--rand-stark);
+  box-shadow: 0 0 0 4px rgba(var(--schatten), .12);
+}
+.suche-taste {
+  position: absolute;
+  right: 38px;
+  top: 31px;
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1;
+  padding: 4px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--rand);
+  color: var(--text-leise);
+  background: var(--flaeche);
+  pointer-events: none;
+}
+.suche input:focus ~ .suche-taste,
+.suche input:not(:placeholder-shown) ~ .suche-taste { display: none; }
+
+.suche-liste {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 66px;
+  z-index: 20;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(var(--schatten), .14);
+}
+.suche-liste li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.suche-liste li.markiert { background: color-mix(in srgb, var(--farbe) 12%, var(--flaeche)); }
+.suche-liste li::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--farbe);
+}
+.suche-liste .treffer-wort { font-size: 14.5px; }
+.suche-liste mark {
+  background: none;
+  color: inherit;
+  font-weight: 650;
+}
+.suche-liste .treffer-ort {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-leise);
+  white-space: nowrap;
+}
+.suche-liste li.leer,
+.suche-liste li.mehr {
+  cursor: default;
+  font-size: 12.5px;
+  color: var(--text-leise);
+}
+.suche-liste li.leer::before,
+.suche-liste li.mehr::before { display: none; }
+
+.tafel-leer {
+  color: var(--text-leise);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.tafel-leer h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.tafel-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  margin-bottom: 18px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--rand);
+  font-size: 12.5px;
+  color: var(--text-leise);
+}
+.tafel-status.gehalten {
+  color: var(--text);
+  font-weight: 600;
+}
+.tafel-status.gehalten span::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--farbe);
+  vertical-align: 0;
+}
+
+.tafel-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.tafel-knopf {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--farbe) 50%, var(--rand));
+  background: color-mix(in srgb, var(--farbe) 8%, var(--flaeche));
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s;
+}
+.tafel-knopf:hover {
+  border-color: var(--farbe);
+  background: color-mix(in srgb, var(--farbe) 16%, var(--flaeche));
+}
+.tafel-knopf.leise {
+  margin-top: 0;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  border-color: var(--rand);
+  background: var(--flaeche);
+  color: var(--text-leise);
+}
+
+.tafel-kategorie {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-leise);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.tafel-kategorie::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--farbe);
+}
+
+.tafel-wort {
+  margin: 10px 0 4px;
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  overflow-wrap: break-word;
+  hyphens: auto; /* lange Wörter mit Trennstrich an einer Silbe umbrechen */
+}
+
+.tafel-pfad {
+  font-size: 13px;
+  color: var(--text-leise);
+  line-height: 1.5;
+}
+
+.krume {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--rand-stark);
+  text-underline-offset: 3px;
+}
+.krume:hover { color: var(--text); text-decoration-color: currentColor; }
+
+.tafel-abschnitt {
+  margin: 26px 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-leise);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.verwandte-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.verwandte-liste li {
+  display: grid;
+  grid-template-columns: 1fr 70px 30px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 14px;
+}
+.verwandte-liste li.ausgeblendet { color: var(--text-blass); }
+.verwandte-liste li[data-wort] {
+  margin: 0 -8px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.verwandte-liste li[data-wort]:hover {
+  background: color-mix(in srgb, var(--farbe) 9%, var(--flaeche));
+  color: var(--text);
+}
+.balken {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--balken-hg);
+  overflow: hidden;
+}
+.balken span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--balken);
+}
+.verwandte-liste li.ausgeblendet .balken span { background: var(--balken-blass); }
+.zahl {
+  text-align: right;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-leise);
+}
+
+.tafel-fuss {
+  margin-top: 22px;
+  font-size: 12.5px;
+  color: var(--text-leise);
+}
+
+/* ---------- Kopier-Hinweis ---------- */
+
+.hinweis {
+  position: fixed;
+  left: calc((100% - var(--tafel-breite)) / 2);
+  bottom: 28px;
+  transform: translate(-50%, 12px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--hinweis-hg);
+  color: var(--hinweis-text);
+  font-size: 13.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s, transform .3s var(--sanft);
+}
+.hinweis.zeigen { opacity: 1; transform: translate(-50%, 0); }
+.hinweis.mit-knopf.zeigen { pointer-events: auto; }
+.hinweis-knopf {
+  font: inherit;
+  font-weight: 600;
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- Merkliste ---------- */
+
+.tafel-knopf.merken.an {
+  border-color: var(--farbe);
+  background: color-mix(in srgb, var(--farbe) 18%, var(--flaeche));
+}
+
+.merkliste {
+  flex: none;
+  max-height: 38%;
+  overflow-y: auto;
+  padding: 14px 26px 18px;
+  border-top: 1px solid var(--rand);
+  background: color-mix(in srgb, var(--hintergrund) 55%, var(--flaeche));
+}
+.merkliste[hidden] { display: none; }
+.merk-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-leise);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.merk-zahl {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--marke-hg);
+  color: var(--marke-text);
+  font-size: 11px;
+  text-align: center;
+  letter-spacing: 0;
+}
+.merk-aktionen { display: flex; gap: 6px; text-transform: none; letter-spacing: 0; }
+.merk-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.merk-liste li {
+  display: flex;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--farbe) 45%, var(--rand));
+  border-radius: 999px;
+  background: var(--flaeche);
+  font-size: 13.5px;
+}
+.merk-liste button {
+  font: inherit;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.merk-wort { padding: 4px 4px 5px 11px; }
+.merk-wort:hover { text-decoration: underline; text-underline-offset: 3px; }
+.merk-weg {
+  padding: 2px 9px 3px 5px;
+  color: var(--text-leise) !important;
+  font-size: 15px !important;
+  line-height: 1;
+}
+.merk-weg:hover { color: var(--text) !important; }
+
+/* gemerktes Wort im Netz: kleiner Stern links oben, verändert die Größe nicht */
+.knoten.gemerkt .pille::before {
+  content: '★';
+  position: absolute;
+  top: -8px;
+  left: -5px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--farbe);
+  text-shadow: 0 0 2px var(--flaeche), 0 0 2px var(--flaeche);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pille, .linie, .wert-marke { transition-duration: .01s !important; }
+}
+.knoten.fliegt { pointer-events: none; }
+
+/* ---------- Touchscreen ---------- */
+
+.nur-touch { display: none; }
+.leiste-griff { display: none; }
+
+@media (hover: none) {
+  .nur-maus { display: none; }
+  .nur-touch { display: block; }
+  .suche-taste { display: none; }
+  #buehne, .infotafel { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .knoten { -webkit-tap-highlight-color: transparent; }
+}
+
+/* ---------- Schmaler Bildschirm (Handy) ---------- */
+
+@media (max-width: 619px) {
+  :root { --leiste: 148px; }
+
+  body { display: block; }
+
+  #buehne {
+    position: fixed;
+    inset: 0 0 var(--leiste) 0;
+  }
+
+  .kopf { top: 14px; left: 16px; right: 120px; }
+  .kopf h1 { font-size: 18px; }
+  .kopf p { font-size: 12.5px; margin-top: 2px; }
+  .kopf .nur-maus { display: none; }
+
+  .zuruecksetzen { top: 14px; right: 12px; padding: 6px 12px; font-size: 12.5px; }
+  .legende { display: none; }
+
+  /* kleinere Wörter */
+  .pille { font-size: 13.5px; padding: 5px 11px 6px; }
+  .ebene-1 .pille { padding: 7px 15px 8px; font-size: 17px; }
+  .ebene-1 .unterzeile { font-size: 11px; margin-top: 1px; }
+  .ebene-2 .pille { font-size: 14px; }
+  .ebene-3 .pille { font-size: 13px; }
+  .ebene-4 .pille { font-size: 12.5px; padding: 4px 9px 5px; }
+  .hat-kinder:not(.ebene-1) .pille::after { margin-left: 5px; }
+  .wert-marke { font-size: 9.5px; min-width: 22px; top: -8px; right: -6px; }
+
+  /* Infotafel als Leiste von unten */
+  .infotafel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    height: min(80dvh, 680px);
+    border-left: 0;
+    border-top: 1px solid var(--rand);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -6px 24px rgba(var(--schatten), .08);
+    transform: translateY(calc(100% - var(--leiste)));
+    transition: transform .38s var(--sanft);
+  }
+  .infotafel.offen {
+    transform: none;
+    box-shadow: 0 -10px 40px rgba(var(--schatten), .16);
+  }
+
+  .leiste-griff {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: none;
+    width: 100%;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .leiste-griff span {
+    width: 38px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--griff);
+  }
+
+  .suche { padding: 0 16px 10px; border-bottom: 0; }
+  .suche-lupe { left: 29px; top: 11px; }
+  .suche input { font-size: 16px; padding: 8px 14px 8px 36px; } /* 16px: iOS zoomt sonst hinein */
+  .suche-liste { top: 50px; left: 10px; right: 10px; }
+
+  .tafel-inhalt {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 18px 24px;
+    overflow: hidden;
+  }
+  .infotafel.offen .tafel-inhalt { overflow-y: auto; }
+  .tafel-inhalt > * { order: 2; }
+  .tafel-inhalt > .tafel-kategorie,
+  .tafel-inhalt > .tafel-wort,
+  .tafel-inhalt > .tafel-pfad { order: 1; }
+  .tafel-kategorie, .tafel-wort { cursor: pointer; }
+  .tafel-kategorie { font-size: 11.5px; }
+  .tafel-wort { font-size: 24px; margin: 4px 0 2px; }
+  .tafel-knoepfe { align-self: stretch; }
+  .tafel-leer h2 { margin-top: 2px; }
+
+  .verwandte-liste li[data-wort] { padding: 8px 8px; }
+
+  .hinweis {
+    left: 50%;
+    bottom: calc(var(--leiste) + 12px);
+  }
+}
+
+/* ---------- Dunkler Modus (folgt der Einstellung des Geräts) ---------- */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #1b1a17;
+    --flaeche: #262521;
+    --text: #ece9e1;
+    --text-leise: #a9a498;
+    --rand: #3a3833;
+    --rand-stark: #5a574f;
+    --text-blass: #8e897e;
+    --schatten: 0, 0, 0;
+    --glanz: rgba(255, 255, 255, .035);
+    --marke-hg: #e4e0d6;
+    --marke-text: #1b1a17;
+    --balken-hg: #36342e;
+    --balken: #bdb8ab;
+    --balken-blass: #5a574f;
+    --hinweis-hg: #ece9e1;
+    --hinweis-text: #1b1a17;
+    --griff: #4a4842;
+
+    /* Grundfarben etwas heller, damit sie auf Dunkel leuchten */
+    --freude: #e2a83a;
+    --angst: #a08cdc;
+    --trauer: #6ea3d8;
+    --wut: #e57560;
+  }
+}
+
+/* ---------- Tastatur-Hilfe ---------- */
+.tasten-hilfe { font-size: 12.5px; line-height: 2; color: var(--text-leise); }
+.tasten-hilfe kbd, .suche-taste {
+  font-family: inherit;
+}
+.tasten-hilfe kbd {
+  display: inline-block;
+  min-width: 20px;
+  margin: 0 2px;
+  padding: 0 5px;
+  border: 1px solid var(--rand);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--flaeche);
+  font-size: 11.5px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--text);
+}
+@media (hover: none) { .tasten-hilfe { display: none; } }
+
+/* sichtbarer Fokus für Tastatur */
+.knoten:focus-visible { outline: none; }
+.knoten:focus-visible .pille {
+  outline: 2px solid var(--farbe);
+  outline-offset: 3px;
+}
+
+@media (max-width: 619px) {
+  .merkliste { padding: 12px 16px 16px; max-height: 34%; }
+}
+
+/* ---------- Erklärung und Beispielsatz ---------- */
+.tafel-erklaerung {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-left: 3px solid color-mix(in srgb, var(--farbe) 70%, var(--rand));
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--farbe) 6%, var(--flaeche));
+}
+.tafel-bedeutung { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.tafel-beispiel {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--text-leise);
+}
+.tafel-beispiel em { font-style: italic; font-weight: 600; color: var(--text); }
+
+/* Hilfe-Hinweis bei Wörtern, die auf eine Krise deuten können */
+.tafel-hilfe {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+  background: var(--flaeche);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.tafel-hilfe p { margin: 0; }
+.tafel-hilfe-wege { margin-top: 6px !important; font-weight: 600; }
+.tafel-hilfe a { color: var(--text); text-underline-offset: 3px; }
+
+/* ---------- Fußzeile (Copyright) ---------- */
+.fusszeile {
+  flex: none;
+  padding: 10px 26px 12px;
+  border-top: 1px solid var(--rand);
+  font-size: 11.5px;
+  color: var(--text-blass);
+}
+@media (max-width: 619px) {
+  .fusszeile { padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); }
+}
+.fusszeile span { white-space: nowrap; }

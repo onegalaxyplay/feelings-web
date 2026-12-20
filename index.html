@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Feelings Web</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find the right adjective for a feeling: an interactive web of over 1,000 emotion words around joy, fear, sadness and anger.">
+  <meta name="author" content="Samuel Rodrigues">
+  <meta name="copyright" content="© 2026 Samuel Rodrigues">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)">
+
+  <!-- Vorschau beim Teilen (Messenger, soziale Netzwerke) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Feelings Web">
+  <meta property="og:title" content="Feelings Web – find the right word for a feeling">
+  <meta property="og:description" content="An interactive web of over 1,000 emotion words around joy, fear, sadness and anger.">
+  <meta property="og:url" content="https://feelings.samuel.tools/">
+  <meta property="og:image" content="https://feelings.samuel.tools/vorschau.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Feelings Web: the word Joy, surrounded by related emotion words">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="buehne" aria-label="Web of emotion words">
+    <svg id="linien" aria-hidden="true"></svg>
+    <div id="knoten"></div>
+
+    <header class="kopf">
+      <h1>Feelings Web</h1>
+      <p class="nur-maus">Hover over a word to fan out more specific feelings. Click to pin it.</p>
+      <p class="nur-touch">Tap a word to fan it out.</p>
+    </header>
+
+    <div class="legende" aria-label="Legend">
+      <span class="legende-titel">Relatedness</span>
+      <span class="legende-eintrag"><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" data-wert="0.9"/></svg>close</span>
+      <span class="legende-eintrag"><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" data-wert="0.6"/></svg>medium</span>
+      <span class="legende-eintrag"><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" data-wert="0.3"/></svg>loose</span>
+    </div>
+
+    <button id="zuruecksetzen" class="zuruecksetzen" type="button" title="Collapse everything (Esc)">Collapse</button>
+  </main>
+
+  <aside id="tafel-rahmen" class="infotafel">
+    <button id="leiste-griff" class="leiste-griff" type="button" aria-expanded="false"
+            aria-controls="infotafel" aria-label="Show or hide details"><span></span></button>
+    <div class="suche" role="search">
+      <svg class="suche-lupe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <line x1="10.8" y1="10.8" x2="14.5" y2="14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <input id="suche" type="search" placeholder="Search words …" autocomplete="off" spellcheck="false"
+             role="combobox" aria-expanded="false" aria-controls="suche-liste" aria-autocomplete="list"
+             aria-label="Search emotion words">
+      <kbd class="suche-taste" title="Press / to search">/</kbd>
+      <ul id="suche-liste" class="suche-liste" role="listbox" hidden></ul>
+    </div>
+    <div id="infotafel" class="tafel-inhalt" aria-live="polite"></div>
+    <section id="merkliste" class="merkliste" aria-label="Saved words" hidden></section>
+    <footer class="fusszeile"><span>© 2026 Samuel Rodrigues</span> <span>· All rights reserved</span></footer>
+  </aside>
+
+  <div id="hinweis" class="hinweis" role="status"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
